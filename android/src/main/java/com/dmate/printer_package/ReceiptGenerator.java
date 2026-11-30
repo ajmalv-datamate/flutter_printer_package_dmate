@@ -26,7 +26,6 @@ public class ReceiptGenerator {
         StringBuilder sb = new StringBuilder();
 
         // HEADER
-        sb.append("\n\n");
         sb.append(centerWrap(printerData.getLocationName() + " " + printerData.getLocationName1() + " " + printerData.getLocationName2(), W)).append("\n");
 
         sb.append(center(printerData.getEmail() + ", " + printerData.getPhone(), W)).append("\n");
@@ -153,12 +152,10 @@ public class ReceiptGenerator {
         sb.append(keyValue("E.&O.E For", printerData.getOutlet())).append("\n");
         sb.append(keyValue("Billed By", printerData.getWaiter())).append("\n");
 
-        sb.append("\n");
-
         sb.append(center("PARCEL ITEMS MUST BE USED WITHIN 2 HRS", W)).append("\n");
         sb.append(center("!! THANK YOU VISIT AGAIN !!", W)).append("\n");
 
-        sb.append("\n\n\n");
+        sb.append("\n");
 
         return sb.toString();
     }
@@ -469,12 +466,12 @@ public class ReceiptGenerator {
         float rightMargin = leftMargin;
         float contentWidth = width - leftMargin - rightMargin;
 
-        // ---------- FONT SIZES (Optimized for thermal paper to avoid oversized bill) ----------
-        float TXT_H1    = (paperType == PaperType.MM_80) ? 24f : 20f;
-        float TXT_H2    = (paperType == PaperType.MM_80) ? 21f : 18f;
-        float TXT_BODY  = (paperType == PaperType.MM_80) ? 19f : 16f;
-        float TXT_SMALL = (paperType == PaperType.MM_80) ? 17f : 15f;
-        float TXT_ITEM  = (paperType == PaperType.MM_80) ? 16f : 14f;
+        // ---------- FONT SIZES ----------
+        float TXT_H1    = (paperType == PaperType.MM_80) ? 26f : 21f;
+        float TXT_H2    = (paperType == PaperType.MM_80) ? 22f : 19f;
+        float TXT_BODY  = (paperType == PaperType.MM_80) ? 21f : 18f;
+        float TXT_SMALL = (paperType == PaperType.MM_80) ? 19f : 16f;
+        float TXT_ITEM  = (paperType == PaperType.MM_80) ? 18f : 15f;
 
         float y = 14f;
 
@@ -489,23 +486,23 @@ public class ReceiptGenerator {
                 width / 2f, y, TXT_SMALL, Paint.Align.CENTER, false, width);
 
         drawText(canvas, printerData.getEmail() + " , " + printerData.getPhone(),
-                width / 2f, y += 18f, TXT_SMALL, Paint.Align.CENTER, false);
+                width / 2f, y += 21, TXT_SMALL, Paint.Align.CENTER, false);
 
         drawText(canvas, "GSTIN : " + printerData.getGstIN(),
-                width / 2f, y += 18f, TXT_SMALL, Paint.Align.CENTER, false);
+                width / 2f, y += 21, TXT_SMALL, Paint.Align.CENTER, false);
 
         drawText(canvas, "FSSAI Lic No : " + printerData.getFssai(),
-                width / 2f, y += 18f, TXT_SMALL, Paint.Align.CENTER, false);
+                width / 2f, y += 21, TXT_SMALL, Paint.Align.CENTER, false);
 
-        y += 8f;
+        y += 10;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 18f;
+        y += 24;
 
         // ---------- RECEIPT INFO (fixed-colon alignment) ----------
         // All labels left, colons at a fixed x, values just right of colon
         float infoLabelX = leftMargin;
-        float infoColonX = leftMargin + ((paperType == PaperType.MM_80) ? 115f : 95f);
-        float infoValueX = infoColonX + 8f;
+        float infoColonX = leftMargin + ((paperType == PaperType.MM_80) ? 130f : 110f);
+        float infoValueX = infoColonX + 10f;
 
         Paint infoPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         infoPaint.setTextSize(TXT_BODY);
@@ -521,12 +518,11 @@ public class ReceiptGenerator {
             canvas.drawText(row[0], infoLabelX, y, infoPaint);
             canvas.drawText(":", infoColonX, y, infoPaint);
             canvas.drawText(row[1] != null ? row[1] : "", infoValueX, y, infoPaint);
-            y += 20f;
+            y += 23f;
         }
-        y += 4f;
 
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 16f;
+        y += 21f;
 
         // ---------- ITEM TABLE HEADER ----------
         // Columns (left to right): No | Item | Qty | Rate | Amount
@@ -563,9 +559,9 @@ public class ReceiptGenerator {
         drawText(canvas, "Rate",    xRate + rateW - ratePadding, y, TXT_SMALL, Paint.Align.RIGHT,  true);
         drawText(canvas, amtHeader, xAmt  + amtW - amtPadding,   y, TXT_SMALL, Paint.Align.RIGHT,  true);
 
-        y += 16f;
+        y += 14f;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 18f;
+        y += 22f;
 
         // ---------- ITEM ROWS ----------
         int sl = 1;
@@ -590,15 +586,14 @@ public class ReceiptGenerator {
             drawText(canvas, rateStr, xRate + rateW - ratePadding, y, TXT_ITEM, Paint.Align.RIGHT, false);
             drawText(canvas, amtStr,  xAmt  + amtW - amtPadding,   y, TXT_ITEM, Paint.Align.RIGHT, false);
 
-            y += Math.max(rowH, TXT_ITEM + 4f);
+            y += Math.max(rowH, TXT_ITEM + 6f);
         }
 
         // ---------- ITEM TOTAL ----------
-        y += 8f;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 18f;
+        y += 22f;
 
-        float totLabelEndX = width - rightMargin - ((paperType == PaperType.MM_80) ? 135f : 95f);
+        float totLabelEndX = width - rightMargin - ((paperType == PaperType.MM_80) ? 145f : 100f);
         float totValueX    = width - rightMargin;
 
         Paint totPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -609,13 +604,13 @@ public class ReceiptGenerator {
         totPaint.setStrokeWidth(0.4f);
         canvas.drawText("ITEM TOTAL :", totLabelEndX, y, totPaint);
         canvas.drawText(printerData.getTotal() != null ? printerData.getTotal() : "0.00", totValueX, y, totPaint);
-        y += TXT_BODY + 8f;
+        y += 12f;
 
         // ---------- TAX SUMMARY ----------
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 4f;
+        y += 5f;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 18f;
+        y += 22f;
 
         boolean isComplimentary = "complimentary".equalsIgnoreCase(printerData.getPaymentMode());
 
@@ -627,31 +622,31 @@ public class ReceiptGenerator {
         if (!isComplimentary) {
             canvas.drawText("Taxable Amount :", totLabelEndX, y, taxPaint);
             canvas.drawText(printerData.getTotal() != null ? printerData.getTotal() : "0.00", totValueX, y, taxPaint);
-            y += TXT_BODY + 6f;
+            y += TXT_BODY + 10f;
 
             canvas.drawText("SGST :", totLabelEndX, y, taxPaint);
             canvas.drawText(printerData.getSgst() != null ? printerData.getSgst() : "0.00", totValueX, y, taxPaint);
-            y += TXT_BODY + 6f;
+            y += TXT_BODY + 10f;
 
             canvas.drawText("CGST :", totLabelEndX, y, taxPaint);
             canvas.drawText(printerData.getCgst() != null ? printerData.getCgst() : "0.00", totValueX, y, taxPaint);
-            y += TXT_BODY + 10f;
+            y += 12f;
 
             // Double line before Total Amount Payable (premium look)
             canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-            y += 4f;
+            y += 5f;
             canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-            y += 18f;
+            y += 23f;
 
             Paint payPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             payPaint.setTextSize(TXT_H2);
             payPaint.setColor(Color.BLACK);
             payPaint.setTextAlign(Paint.Align.RIGHT);
             payPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-            payPaint.setStrokeWidth(0.5f);
+            payPaint.setStrokeWidth(0.6f);
             canvas.drawText("Total Amount Payable :", totLabelEndX, y, payPaint);
             canvas.drawText(printerData.getTotalPayable() != null ? printerData.getTotalPayable() : "0.00", totValueX, y, payPaint);
-            y += TXT_H2 + 10f;
+            y += 12f;
         } else {
             try {
                 double totalAmt   = Double.parseDouble(printerData.getTotal());
@@ -660,48 +655,48 @@ public class ReceiptGenerator {
 
                 canvas.drawText("Round Off :", totLabelEndX, y, taxPaint);
                 canvas.drawText(String.format("%.2f", roundOff), totValueX, y, taxPaint);
-                y += TXT_BODY + 10f;
+                y += 12f;
 
                 canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-                y += 4f;
+                y += 5f;
                 canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-                y += 18f;
+                y += 23f;
 
                 Paint payPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                 payPaint.setTextSize(TXT_H2);
                 payPaint.setColor(Color.BLACK);
                 payPaint.setTextAlign(Paint.Align.RIGHT);
                 payPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-                payPaint.setStrokeWidth(0.5f);
+                payPaint.setStrokeWidth(0.6f);
                 canvas.drawText("Total Amount Payable :", totLabelEndX, y, payPaint);
                 canvas.drawText(String.format("%.2f", roundedAmt), totValueX, y, payPaint);
-                y += TXT_H2 + 8f;
+                y += TXT_H2 + 12f;
             } catch (Exception e) {
                 canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-                y += 10f;
+                y += 16f;
                 Paint payPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                 payPaint.setTextSize(TXT_H2);
                 payPaint.setColor(Color.BLACK);
                 payPaint.setTextAlign(Paint.Align.RIGHT);
                 payPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-                payPaint.setStrokeWidth(0.5f);
+                payPaint.setStrokeWidth(0.6f);
                 canvas.drawText("Total Amount Payable :", totLabelEndX, y, payPaint);
                 canvas.drawText("0.00", totValueX, y, payPaint);
-                y += TXT_H2 + 8f;
+                y += TXT_H2 + 12f;
             }
         }
 
         // ---------- AMOUNT IN WORDS ----------
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 16f;
+        y += 20f;
         y += drawMultilineText(canvas, printerData.getAmountInWords(),
                 leftMargin, y, TXT_SMALL, Paint.Align.LEFT, false, (int) contentWidth);
-        y += 6f;
+        y += 2f;
 
         // ---------- GST SPLIT TABLE (non-complimentary only) ----------
         if (!isComplimentary && printerData.isShowGSTSplitting()) {
             canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-            y += 16f;
+            y += 20f;
 
             float colW = contentWidth / 6f;
             String[] hdr = {"SGST%", "SGST", "CGST%", "CGST", "CESS%", "CESS"};
@@ -722,12 +717,12 @@ public class ReceiptGenerator {
                 drawText(canvas, v != null ? v : "0.00", cx + colW / 2f, y, TXT_ITEM, Paint.Align.CENTER, false);
                 cx += colW;
             }
-            y += TXT_ITEM + 6f;
+            y += 10f;
         }
 
         // ---------- FOOTER ----------
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 16f;
+        y += 20f;
 
         Paint footPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         footPaint.setTextSize(TXT_ITEM);
@@ -738,21 +733,21 @@ public class ReceiptGenerator {
             canvas.drawText("Remarks", infoLabelX, y, footPaint);
             canvas.drawText(":", infoColonX, y, footPaint);
             canvas.drawText(printerData.getRemarks(), infoValueX, y, footPaint);
-            y += TXT_ITEM + 4f;
+            y += TXT_ITEM + 8f;
         }
 
         // Pax on its own line
         canvas.drawText("Pax", infoLabelX, y, footPaint);
         canvas.drawText(":", infoColonX, y, footPaint);
         canvas.drawText(printerData.getPax() != null ? printerData.getPax() : "", infoValueX, y, footPaint);
-        y += TXT_ITEM + 4f;
+        y += TXT_ITEM + 8f;
 
         // KOT on its own line (was overlapping Pax before)
         if (!TextUtils.isEmpty(printerData.getKot()) && !printerData.getKot().trim().isEmpty()) {
             canvas.drawText("KOT", infoLabelX, y, footPaint);
             canvas.drawText(":", infoColonX, y, footPaint);
             canvas.drawText(printerData.getKot(), infoValueX, y, footPaint);
-            y += TXT_ITEM + 4f;
+            y += TXT_ITEM + 8f;
         }
 
         if (isComplimentary) {
@@ -765,7 +760,7 @@ public class ReceiptGenerator {
                 canvas.drawText(row[0], infoLabelX, y, footPaint);
                 canvas.drawText(":", infoColonX, y, footPaint);
                 canvas.drawText(row[1] != null ? row[1] : "", infoValueX, y, footPaint);
-                y += TXT_ITEM + 4f;
+                y += TXT_ITEM + 8f;
             }
         }
 
@@ -778,32 +773,31 @@ public class ReceiptGenerator {
             canvas.drawText(row[0], infoLabelX, y, footPaint);
             canvas.drawText(":", infoColonX, y, footPaint);
             canvas.drawText(row[1] != null ? row[1] : "", infoValueX, y, footPaint);
-            y += TXT_ITEM + 4f;
+            y += TXT_ITEM + 6f;
         }
 
-        y += 6f;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 18f;
+        y += 21f;
 
         // ---------- FINAL MESSAGES ----------
         drawText(canvas, "PARCEL ITEMS MUST BE USED WITHIN 2 HRS",
                 width / 2f, y, TXT_SMALL, Paint.Align.CENTER, true);
-        y += TXT_SMALL + 6f;
+        y += TXT_SMALL + 8f;
 
         drawText(canvas, "*** THANK YOU  VISIT AGAIN ***",
                 width / 2f, y, TXT_H2, Paint.Align.CENTER, true);
-        y += TXT_H2 + 6f;
+        y += 10f;
 
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
-        y += 4f;
+        y += 5f;
         canvas.drawLine(leftMargin, y, width - rightMargin, y, linePaint);
 
         // ---------- EXTRA FEED FOR CUT ----------
-        float extraFeed = (paperType == PaperType.MM_80) ? 40f : 30f;
+        float extraFeed = (paperType == PaperType.MM_80) ? 60f : 50f;
         y += extraFeed;
 
         // ---------- FINAL CROP ----------
-        int finalHeight = (int) Math.ceil(y + 10);
+        int finalHeight = (int) Math.ceil(y);
         Bitmap finalBitmap = Bitmap.createBitmap(bitmap, 0, 0, width, finalHeight);
         bitmap.recycle();
         return finalBitmap;

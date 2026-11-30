@@ -191,7 +191,7 @@ public class BPOSDeviceIntegrationText {
                 companyName+"\n",
                 POSConst.ALIGNMENT_CENTER,
                 POSConst.FNT_BOLD,
-                14
+                POSConst.TXT_2HEIGHT
         );
         safePrintText(printer, receipt);
         printer.cutHalfAndFeed(1);
