@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -58,6 +58,17 @@ class FlutterPrinterPackageDmate {
       isHandheld: true,
       icon: Icons.phone_android_rounded,
       accentColor: Color(0xFF6366F1),
+    ),
+    PrinterModelInfo(
+      id: 'I9200',
+      displayName: 'i9200 / Urovo POS (Handheld)',
+      manufacturer: 'Urovo',
+      description: 'i9200 58mm handheld Android POS terminal',
+      defaultPaperWidth: 384,
+      paperSizeLabel: '58mm',
+      isHandheld: true,
+      icon: Icons.point_of_sale_rounded,
+      accentColor: Color(0xFF14B8A6),
     ),
     PrinterModelInfo(
       id: 'TVS',
@@ -150,6 +161,9 @@ class FlutterPrinterPackageDmate {
     }
     if (cleaned == 'BPOS_NYX' || cleaned == 'BPOSNYX' || cleaned == 'NYX') {
       return 'BPOS_NYX';
+    }
+    if (cleaned == 'I9200' || cleaned == 'UROVO' || cleaned == 'UROVO_I9200') {
+      return 'I9200';
     }
     if (cleaned == 'TVS') {
       return 'TVS';

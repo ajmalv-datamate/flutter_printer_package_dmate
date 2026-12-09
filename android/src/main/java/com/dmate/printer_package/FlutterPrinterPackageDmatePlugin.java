@@ -124,7 +124,7 @@ public class FlutterPrinterPackageDmatePlugin implements FlutterPlugin, MethodCa
 
         // Set default paper width based on device model
         int defaultPaperWidth = 576; // Default to 80mm (576 px)
-        if (deviceModel != null && (deviceModel.equalsIgnoreCase("PINE_LAB") || deviceModel.equalsIgnoreCase("BPOS_NYX") || deviceModel.equalsIgnoreCase("LANDI") || deviceModel.equalsIgnoreCase("LANDI_POS"))) {
+        if (deviceModel != null && (deviceModel.equalsIgnoreCase("PINE_LAB") || deviceModel.equalsIgnoreCase("BPOS_NYX") || deviceModel.equalsIgnoreCase("LANDI") || deviceModel.equalsIgnoreCase("LANDI_POS") || deviceModel.equalsIgnoreCase("I9200"))) {
             defaultPaperWidth = 384; // Default to 58mm (384 px) for handhelds
         }
         ReceiptGenerator.paperWidth = defaultPaperWidth;
@@ -168,6 +168,8 @@ public class FlutterPrinterPackageDmatePlugin implements FlutterPlugin, MethodCa
             printLandi(printerData, options, result);
         } else if (deviceModel.equalsIgnoreCase("EPSON")) {
             printEpson(printerData, connectionType, connectionPath, options, result);
+        } else if (deviceModel.equalsIgnoreCase("I9200") || deviceModel.equalsIgnoreCase("UROVO") || deviceModel.equalsIgnoreCase("UROVO_I9200")) {
+            printUrovoI9200(printerData, result);
         } else {
             result.error("UNSUPPORTED_MODEL", "Printer model " + deviceModel + " is not supported", null);
         }
@@ -284,6 +286,21 @@ public class FlutterPrinterPackageDmatePlugin implements FlutterPlugin, MethodCa
                 }
             }).bindService();
         }
+    }
+
+    private void printUrovoI9200(PrinterData printerData, Result result) {
+        Bitmap bitmap = ReceiptGenerator.generateReceiptForPinelab(printerData, context);
+        new UrovoI9200PrinterIntegration().printBitmap(activity, bitmap, new UrovoI9200PrinterIntegration.Callback() {
+            @Override
+            public void onSuccess() {
+                result.success(true);
+            }
+
+            @Override
+            public void onFailure(String errorCode, String message) {
+                result.error(errorCode, message, null);
+            }
+        });
     }
 
     private void printPOSIQ(PrinterData printerData, Result result) {

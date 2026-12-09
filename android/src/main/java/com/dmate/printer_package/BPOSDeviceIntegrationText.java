@@ -45,6 +45,14 @@ public class BPOSDeviceIntegrationText {
     private boolean isUSBDevice = false;
     public static IDeviceConnection bposDeviceCon;
     private BPOSDeviceResponse deviceResponse;
+    private boolean responseSent = false;
+
+    private synchronized void notifyResponse(boolean success) {
+        if (!responseSent && deviceResponse != null) {
+            responseSent = true;
+            deviceResponse.deviceResponse(success);
+        }
+    }
 
     public BPOSDeviceIntegrationText(Activity context, String receipt, String compName, boolean isUSBDevice, BPOSDeviceResponse bposDeviceResponse) {
         this.context = context;
@@ -62,11 +70,13 @@ public class BPOSDeviceIntegrationText {
             pairedDeviceNames = new ArrayList<>();
             pairedDeviceAddresses = new ArrayList<>();
             if (bluetoothAdapter == null) {
+                notifyResponse(false);
                 return;
             }
 
             if (!checkPermissions()) {
                 requestPermissions();
+                notifyResponse(false);
             } else {
                 setupBluetooth();
             }
@@ -85,12 +95,15 @@ public class BPOSDeviceIntegrationText {
                     connectBPOSUSB(entries.get(0));
                 } catch (Exception e) {
                     Toast.makeText(context, "Error printing receipt: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    notifyResponse(false);
                 }
             } else {
                 Toast.makeText(context, "No USB printer devices found", Toast.LENGTH_LONG).show();
+                notifyResponse(false);
             }
         } catch (Exception e) {
             Toast.makeText(context, "Error printing receipt: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            notifyResponse(false);
         }
     }
 
@@ -109,12 +122,15 @@ public class BPOSDeviceIntegrationText {
                         break;
                     case POSConnect.CONNECT_FAIL:
                         Toast.makeText(context, "Connection failed", Toast.LENGTH_SHORT).show();
+                        notifyResponse(false);
                         break;
                     case POSConnect.CONNECT_INTERRUPT:
                         Toast.makeText(context, "Connection Interrupt", Toast.LENGTH_SHORT).show();
+                        notifyResponse(false);
                         break;
                     case POSConnect.SEND_FAIL:
                         Toast.makeText(context, "Send Fail", Toast.LENGTH_SHORT).show();
+                        notifyResponse(false);
                         break;
                     case POSConnect.USB_DETACHED:
                         Toast.makeText(context, "USB Detached", Toast.LENGTH_SHORT).show();
@@ -166,6 +182,7 @@ public class BPOSDeviceIntegrationText {
         Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
         if (pairedDevices.isEmpty()) {
             Toast.makeText(context, "No paired Bluetooth devices found", Toast.LENGTH_SHORT).show();
+            notifyResponse(false);
         } else {
             for (BluetoothDevice device : pairedDevices) {
                 pairedDeviceNames.add(device.getName());
@@ -177,6 +194,7 @@ public class BPOSDeviceIntegrationText {
                 printUsbDeviceReciept(receipt);
             }else {
                 Toast.makeText(context, "Device Connection Error", Toast.LENGTH_SHORT).show();
+                notifyResponse(false);
             }
         }
     }
@@ -195,7 +213,7 @@ public class BPOSDeviceIntegrationText {
         );
         safePrintText(printer, receipt);
         printer.cutHalfAndFeed(1);
-        deviceResponse.deviceResponse(true);
+        notifyResponse(true);
     }
 
     private String wrapTwoLines(String text, int maxCharsPerLine) {

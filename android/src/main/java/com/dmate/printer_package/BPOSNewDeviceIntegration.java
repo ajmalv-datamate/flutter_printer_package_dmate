@@ -72,10 +72,20 @@ public class BPOSNewDeviceIntegration {
         intent.setPackage("net.nyx.printerservice");
         intent.setAction("net.nyx.printerservice.IPrinterService");
         try {
-            context.bindService(intent, connService, Context.BIND_AUTO_CREATE);
+            boolean bound = context.bindService(intent, connService, Context.BIND_AUTO_CREATE);
+            if (!bound) {
+                Log.e(TAG, "Nyx Printer Service not found on this device");
+                Toast.makeText(context, "Nyx Printer Service not available on this device", Toast.LENGTH_SHORT).show();
+                if (deviceResponse != null) {
+                    deviceResponse.deviceResponse(false);
+                }
+            }
         } catch (Exception e) {
             Log.e(TAG, "Failed to bind Nyx service", e);
             Toast.makeText(context, "Failed to bind internal printer: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            if (deviceResponse != null) {
+                deviceResponse.deviceResponse(false);
+            }
         }
     }
 
