@@ -61,9 +61,9 @@ class FlutterPrinterPackageDmate {
     ),
     PrinterModelInfo(
       id: 'I9200',
-      displayName: 'i9200 / Urovo POS (Handheld)',
+      displayName: 'BPOS i9200',
       manufacturer: 'Urovo',
-      description: 'i9200 58mm handheld Android POS terminal',
+      description: 'BPOS i9200 58mm handheld Android POS terminal',
       defaultPaperWidth: 384,
       paperSizeLabel: '58mm',
       isHandheld: true,

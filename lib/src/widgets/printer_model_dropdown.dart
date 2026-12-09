@@ -73,14 +73,18 @@ class PrinterModelDropdown extends StatelessWidget {
       children: [
         Icon(Icons.auto_mode_rounded, size: 16, color: effectiveAccent),
         const SizedBox(width: 8),
-        Text(
-          autoModelName != null && autoModelName!.isNotEmpty
-              ? "ERP Location Default ($autoModelName)"
-              : "ERP Location Default (Auto)",
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: effectiveAccent,
-            fontSize: 13.5,
+        Flexible(
+          child: Text(
+            autoModelName != null && autoModelName!.isNotEmpty
+                ? "ERP Location Default ($autoModelName)"
+                : "ERP Location Default (Auto)",
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: effectiveAccent,
+              fontSize: 13.5,
+            ),
           ),
         ),
       ],
@@ -93,12 +97,16 @@ class PrinterModelDropdown extends StatelessWidget {
       children: [
         Icon(model.icon, size: 16, color: model.accentColor),
         const SizedBox(width: 8),
-        Text(
-          model.displayName,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : const Color(0xFF0F172A),
-            fontSize: 13.5,
+        Flexible(
+          child: Text(
+            model.displayName,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+              fontSize: 13.5,
+            ),
           ),
         ),
         if (showPaperSizeBadges) ...[

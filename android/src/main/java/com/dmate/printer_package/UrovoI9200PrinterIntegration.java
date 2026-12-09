@@ -2,6 +2,7 @@ package com.dmate.printer_package;
 
 import android.app.Activity;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -57,14 +58,22 @@ public class UrovoI9200PrinterIntegration {
                 } catch (NoSuchMethodException ignored) {
                 }
 
-                int width = bitmap.getWidth();
-                int height = bitmap.getHeight() + 40;
+                // Set maximum print darkness/gray level for crisp thermal output
+                try {
+                    Method setGrayLevel = pmClass.getMethod("setGrayLevel", int.class);
+                    setGrayLevel.invoke(printerManager, 4);
+                } catch (NoSuchMethodException ignored) {
+                }
+
+                Bitmap crispBitmap = toHighContrastMonochrome(bitmap, 200);
+                int width = crispBitmap.getWidth();
+                int height = crispBitmap.getHeight() + 40;
 
                 Method setupPage = pmClass.getMethod("setupPage", int.class, int.class);
                 setupPage.invoke(printerManager, width, height);
 
                 Method drawBitmap = pmClass.getMethod("drawBitmap", Bitmap.class, int.class, int.class);
-                drawBitmap.invoke(printerManager, bitmap, 0, 0);
+                drawBitmap.invoke(printerManager, crispBitmap, 0, 0);
 
                 Method printPage = pmClass.getMethod("printPage", int.class);
                 Object printRes = printPage.invoke(printerManager, 0);
@@ -102,5 +111,29 @@ public class UrovoI9200PrinterIntegration {
 
     private void postFailure(Callback callback, String code, String message) {
         mainHandler.post(() -> callback.onFailure(code, message));
+    }
+
+    /**
+     * Converts anti-aliased / gray pixels below [threshold] into pure black so
+     * thermal printing produces bold, crisp strokes without faint/dotted edges.
+     */
+    private Bitmap toHighContrastMonochrome(Bitmap src, int threshold) {
+        int width = src.getWidth();
+        int height = src.getHeight();
+        int[] pixels = new int[width * height];
+        src.getPixels(pixels, 0, width, 0, 0, width, height);
+
+        for (int i = 0; i < pixels.length; i++) {
+            int p = pixels[i];
+            int r = (p >> 16) & 0xFF;
+            int g = (p >> 8) & 0xFF;
+            int b = p & 0xFF;
+            int lum = (r * 299 + g * 587 + b * 114) / 1000;
+            pixels[i] = (lum < threshold) ? Color.BLACK : Color.WHITE;
+        }
+
+        Bitmap out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        out.setPixels(pixels, 0, width, 0, 0, width, height);
+        return out;
     }
 }
